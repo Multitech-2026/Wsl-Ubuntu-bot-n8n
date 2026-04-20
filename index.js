@@ -1,61 +1,61 @@
-require('dotenv').config(); // Load environment variables from .env file
+require('dotenv').config(); // Carga las variables de entorno desde el archivo .env
 const express = require('express');
 const { Pool } = require('pg');
 
 const app = express();
-const port = process.env.PORT || 3000; // Use PORT from .env or default to 3000
+const puerto = process.env.PUERTO || 3000; // Usa PUERTO de .env o el predeterminado 3000
 
-// Configure your PostgreSQL connection using environment variables
+// Configura tu conexión a PostgreSQL usando variables de entorno
 const pool = new Pool({
-  user: process.env.DB_USER,
+  user: process.env.DB_USUARIO,
   host: process.env.DB_HOST,
-  database: process.env.DB_NAME,
-  password: process.env.DB_PASSWORD,
-  port: parseInt(process.env.DB_PORT, 10),
+  database: process.env.DB_NOMBRE,
+  password: process.env.DB_CONTRASENA,
+  port: parseInt(process.env.DB_PUERTO, 10),
 });
 
-// Test the database connection
-pool.connect((err, client, release) => {
-  if (err) {
-    return console.error('Error acquiring client', err.stack);
+// Prueba la conexión a la base de datos
+pool.connect((error_conexion, cliente, liberar_cliente) => {
+  if (error_conexion) {
+    return console.error('Error al obtener cliente', error_conexion.stack);
   }
-  client.query('SELECT NOW()', (err, result) => {
-    release(); // Release the client back to the pool
-    if (err) {
-      return console.error('Error executing query', err.stack);
+  cliente.query('SELECT NOW()', (error_consulta, resultado) => {
+    liberar_cliente(); // Libera el cliente de vuelta al pool
+    if (error_consulta) {
+      return console.error('Error al ejecutar consulta', error_consulta.stack);
     }
-    console.log('Connected to PostgreSQL database:', result.rows[0].now);
+    console.log('Conectado a la base de datos PostgreSQL:', resultado.rows[0].now);
   });
 });
 
-// Example route to fetch all users
-app.get('/users', async (req, res) => {
+// Ruta de ejemplo para obtener todos los usuarios
+app.get('/usuarios', async (req, res) => {
   try {
-    const result = await pool.query('SELECT * FROM users'); // Replace 'users' with your table name
-    res.json(result.rows);
-  } catch (err) {
-    console.error('Error executing query', err.stack);
-    res.status(500).send('Error fetching data from database');
+    const resultado = await pool.query('SELECT * FROM usuarios'); // Reemplaza 'usuarios' con el nombre de tu tabla
+    res.json(resultado.rows);
+  } catch (error) {
+    console.error('Error al ejecutar consulta', error.stack);
+    res.status(500).send('Error al obtener datos de la base de datos');
   }
 });
 
-// New endpoint to get client name and balance by cedula
+// Nuevo endpoint para obtener el nombre y saldo del cliente por cédula
 app.get('/consultar/:cedula', async (req, res) => {
   const { cedula } = req.params;
   try {
-    // Assuming you have a 'clientes' table with 'cedula', 'nombre', and 'saldo' columns
-    const result = await pool.query('SELECT nombre, saldo FROM clientes WHERE cedula = $1', [cedula]);
-    if (result.rows.length > 0) {
-      res.json(result.rows[0]);
+    // Asumiendo que tienes una tabla 'clientes' con columnas 'cedula', 'nombre' y 'saldo'
+    const resultado = await pool.query('SELECT nombre, saldo FROM clientes WHERE cedula = $1', [cedula]);
+    if (resultado.rows.length > 0) {
+      res.json(resultado.rows[0]);
     } else {
       res.status(404).send('Cliente no encontrado');
     }
-  } catch (err) {
-    console.error('Error executing query', err.stack);
-    res.status(500).send('Error fetching client data from database');
+  } catch (error) {
+    console.error('Error al ejecutar consulta', error.stack);
+    res.status(500).send('Error al obtener datos del cliente de la base de datos');
   }
 });
 
-app.listen(port, () => {
-  console.log(`Server listening at http://localhost:${port}`);
+app.listen(puerto, () => {
+  console.log(`Servidor escuchando en http://localhost:${puerto}`);
 });
