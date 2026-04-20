@@ -1,16 +1,17 @@
+require('dotenv').config(); // Load environment variables from .env file
 const express = require('express');
 const { Pool } = require('pg');
 
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3000; // Use PORT from .env or default to 3000
 
-// Configure your PostgreSQL connection
+// Configure your PostgreSQL connection using environment variables
 const pool = new Pool({
-  user: 'your_db_user',
-  host: 'your_db_host',
-  database: 'your_db_name',
-  password: 'your_db_password',
-  port: 5432, // Default PostgreSQL port
+  user: process.env.DB_USER,
+  host: process.env.DB_HOST,
+  database: process.env.DB_NAME,
+  password: process.env.DB_PASSWORD,
+  port: parseInt(process.env.DB_PORT, 10),
 });
 
 // Test the database connection
