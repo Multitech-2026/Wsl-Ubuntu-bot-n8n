@@ -28,7 +28,7 @@ pool.connect((err, client, release) => {
   });
 });
 
-// Example route to fetch data from the database
+// Example route to fetch all users
 app.get('/users', async (req, res) => {
   try {
     const result = await pool.query('SELECT * FROM users'); // Replace 'users' with your table name
@@ -36,6 +36,23 @@ app.get('/users', async (req, res) => {
   } catch (err) {
     console.error('Error executing query', err.stack);
     res.status(500).send('Error fetching data from database');
+  }
+});
+
+// New endpoint to get client name and balance by cedula
+app.get('/consultar/:cedula', async (req, res) => {
+  const { cedula } = req.params;
+  try {
+    // Assuming you have a 'clientes' table with 'cedula', 'nombre', and 'saldo' columns
+    const result = await pool.query('SELECT nombre, saldo FROM clientes WHERE cedula = $1', [cedula]);
+    if (result.rows.length > 0) {
+      res.json(result.rows[0]);
+    } else {
+      res.status(404).send('Cliente no encontrado');
+    }
+  } catch (err) {
+    console.error('Error executing query', err.stack);
+    res.status(500).send('Error fetching client data from database');
   }
 });
 
