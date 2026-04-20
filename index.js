@@ -1,0 +1,43 @@
+const express = require('express');
+const { Pool } = require('pg');
+
+const app = express();
+const port = 3000;
+
+// Configure your PostgreSQL connection
+const pool = new Pool({
+  user: 'your_db_user',
+  host: 'your_db_host',
+  database: 'your_db_name',
+  password: 'your_db_password',
+  port: 5432, // Default PostgreSQL port
+});
+
+// Test the database connection
+pool.connect((err, client, release) => {
+  if (err) {
+    return console.error('Error acquiring client', err.stack);
+  }
+  client.query('SELECT NOW()', (err, result) => {
+    release(); // Release the client back to the pool
+    if (err) {
+      return console.error('Error executing query', err.stack);
+    }
+    console.log('Connected to PostgreSQL database:', result.rows[0].now);
+  });
+});
+
+// Example route to fetch data from the database
+app.get('/users', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT * FROM users'); // Replace 'users' with your table name
+    res.json(result.rows);
+  } catch (err) {
+    console.error('Error executing query', err.stack);
+    res.status(500).send('Error fetching data from database');
+  }
+});
+
+app.listen(port, () => {
+  console.log(`Server listening at http://localhost:${port}`);
+});
